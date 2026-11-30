@@ -9,6 +9,7 @@ All generators are **required** and share the same source-of-truth: `custom_comp
 | `gen_bitfield_translations.py` | per-bit binary_sensor names (addr and code keys) + icons from `bit_map` and `BIT_TEXT` | After any `bit_map` change |
 | `modbus_probe.py` | live read / verified write with `--watch` + `--restore` / unit scan; host from `.env` `MODBUS_*` | Before adding or changing register semantics |
 | `check_regs.py` | HA state vs metadata (and `--direct` device) audit | Before a release with a live HA |
+| `demo_gif.py` | `docs/screenshots/foxair_demo.gif` from the current tree: throwaway HA on localhost + fake pump seeded from a read-only dump (`MODBUS_HOST`) or `--regs`; needs its own venv (homeassistant, pymodbus, playwright) + ffmpeg, see the script header | After UI changes worth showing in the README |
 
 All three are run together on a data sync:
 
