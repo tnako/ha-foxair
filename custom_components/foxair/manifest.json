@@ -1,9 +1,6 @@
 {
   "domain": "foxair",
   "name": "FoxAir Modbus Heat Pump",
-  "after_dependencies": [
-    "recorder"
-  ],
   "categories": [
     "climate.heat_pumps_air_conditioning"
   ],
@@ -20,5 +17,5 @@
   "requirements": [
     "pymodbus>=3.10.0"
   ],
-  "version": "0.7.55"
+  "version": "0.7.56"
 }

@@ -21,32 +21,9 @@ PLATFORMS = ["sensor", "climate", "water_heater", "number", "select", "switch", 
 RETIRED_UID_SUFFIXES = (
     "_sel_1016", "_switch_1016", "_switch_1016_silent",
     "_btn_1016_defrost", "_btn_1016_boost", "_silent_status", "_silent_mode",
-    "_efficiency_expected_cop", "_efficiency_settings", "_efficiency_finding", "_efficiency_next_step",
-    "_efficiency_next_change", "_efficiency_defrosts", "_efficiency_set_baseline",
-    "_efficiency_status", "_efficiency_index", "_efficiency_daily_cop", "_efficiency_autotest",
-    "_efficiency_apply", "_efficiency_undo",
     # addr-based patterns being replaced by code-based naming
     "_num_", "_switch_", "_sel_", "_time_", "_bin_",
 )
-RETIRED_EFFICIENCY_OPTIONS = ("history_energy_entity", "history_outdoor_entity", "history_indoor_entity")
-RETIRED_EFFICIENCY_STATS = ("_efficiency_daily_cop", "_efficiency_index", "_efficiency_defrosts", "_efficiency_expected_cop")
-
-
-async def _cleanup_retired_efficiency(hass: HomeAssistant, entry: ConfigEntry):
-    """Remove what the retired efficiency analyser left: its store file, options and statistics."""
-    try:
-        from homeassistant.helpers.storage import Store
-        await Store(hass, 1, f"{DOMAIN}.efficiency.{entry.entry_id}").async_remove()
-        if any(k in entry.options for k in RETIRED_EFFICIENCY_OPTIONS):
-            hass.config_entries.async_update_entry(
-                entry, options={k: v for k, v in entry.options.items() if k not in RETIRED_EFFICIENCY_OPTIONS})
-        if "recorder" in hass.config.components:
-            from homeassistant.components.recorder import get_instance
-            prefix = entry.data.get("name_prefix", "foxair") or "foxair"
-            get_instance(hass).async_clear_statistics(
-                [f"sensor.{prefix}{suffix}" for suffix in RETIRED_EFFICIENCY_STATS])
-    except Exception:
-        _LOGGER.exception("cleanup of the retired efficiency analyser failed")
 
 
 async def _cleanup_orphaned_entities(hass: HomeAssistant, entry: ConfigEntry, enable_expert: bool):
@@ -221,8 +198,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         coord.release_gateway()
         raise
     entry.runtime_data = coord
-    entry.async_create_background_task(
-        hass, _cleanup_retired_efficiency(hass, entry), f"{DOMAIN}_cleanup_retired_efficiency")
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
     enable_expert = bool(entry.options.get("enable_expert"))

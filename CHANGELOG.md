@@ -1,3 +1,6 @@
+## 0.7.56 - 2026-11-30
+- chore: drop the one-time cleanup of the efficiency analyser retired in 0.7.50: the long-term statistics purge with its `recorder` after-dependency, the store file and history option removal, and the 14 `_efficiency_*` retired unique_id suffixes. Every install already ran it, so it had nothing left to do.
+
 ## 0.7.55 - 2026-11-28
 - change: "COP Potential" now answers what happens when flow temperature drops. Two dashed lines only, amber for today's conservative analysed spec bound and cyan for 5 K lower water; the space between shades through green for the 2 K step. The popup lists COP now, at -2 K and at -5 K with the resulting absolute flow temperature. The legend and source strings are model-agnostic, so the card makes no claim tied to one hardware variant.
 - change: the per-kelvin COP lever comes from the module's own analysed W35/W45 spec curves (median, clamped to 2-2.5%/K) instead of an external datasheet. Both lines and every popup number multiply that same baseline, so the picture and the numbers agree.
