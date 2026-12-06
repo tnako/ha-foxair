@@ -25,12 +25,14 @@ def _stub_modules():
     ha.components = types.ModuleType("homeassistant.components")
     ha.components.binary_sensor = types.ModuleType("homeassistant.components.binary_sensor")
 
-    class DeviceInfo(dict):
+    class DeviceInfo:
         def __init__(self, identifiers=None, name=None, manufacturer=None,
-                     model=None, via_device=None):
-            super().__init__(identifiers=identifiers, name=name,
-                             manufacturer=manufacturer, model=model,
-                             via_device=via_device)
+                     model=None, via_device_id=None):
+            self.identifiers = identifiers
+            self.name = name
+            self.manufacturer = manufacturer
+            self.model = model
+            self.via_device_id = via_device_id
 
     class BinarySensorDeviceClass:
         PROBLEM = "problem"
@@ -215,11 +217,11 @@ def test_raw_sensors_retired_and_cleanup_covers():
 def test_bits_routed_to_sub_devices_and_polled():
     ents = {e._attr_translation_key: e for e in _setup(expert=True)}
     s01 = ents["foxair_s01_bit12"]
-    assert ("foxair", "eid_S") in s01._attr_device_info["identifiers"]  # S device, not main
+    assert ("foxair", "eid_S") in s01._attr_device_info.identifiers  # S device, not main
     err = ents["foxair_err07_bit0"]
-    assert ("foxair", "eid_ERR") in err._attr_device_info["identifiers"]
+    assert ("foxair", "eid_ERR") in err._attr_device_info.identifiers
     o = ents["foxair_2019_bit0"]
-    assert ("foxair", "eid_O") in o._attr_device_info["identifiers"]  # Outputs device
+    assert ("foxair", "eid_O") in o._attr_device_info.identifiers  # Outputs device
     for addr in ("2034", "2081", "2019", "2018"):
         assert META[addr]["poll_tier"] in ("quick", "rare", "medium")  # in the poll loop
     for addr in ("2034", "2019", "2018"):
@@ -236,7 +238,7 @@ def test_fault_summary_off_when_no_bits_set():
     ent = _fault({2081: {"raw": 0}, 2085: {"raw": 0}})
     assert ent._attr_unique_id == "foxair_fault"
     assert ent._attr_device_class == "problem"
-    assert ("foxair", "eid_ERR") in ent._attr_device_info["identifiers"]
+    assert ("foxair", "eid_ERR") in ent._attr_device_info.identifiers
     assert ent.is_on is False
     assert ent.extra_state_attributes == {"active_faults": [], "fault_keys": []}
 

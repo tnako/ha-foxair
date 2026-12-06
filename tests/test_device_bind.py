@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Offline tests for const.bind_device_info (no HA installed).
 
-HA deprecated DeviceInfo via_device (removal 2027.8): sub-devices must
-link by registry id. bind_device_info resolves identifiers -> id and
-always strips via_device, leaving the sub-device unlinked when the
-lookup is unavailable.
+Sub-devices link to the main device by registry id (via_device_id).
+DeviceInfo is a dataclass since HA 2026.11 and dict-style access is
+deprecated (removal 2027.12): bind_device_info sets the attribute and
+leaves the sub-device unlinked when the lookup is unavailable.
 
 Run: pytest tests/test_device_bind.py -v
 """
@@ -21,12 +21,14 @@ def _stub_modules(with_registry=True):
     ha.helpers = types.ModuleType("homeassistant.helpers")
     ha.helpers.entity = types.ModuleType("homeassistant.helpers.entity")
 
-    class DeviceInfo(dict):
+    class DeviceInfo:
         def __init__(self, identifiers=None, name=None, manufacturer=None,
-                     model=None, via_device=None):
-            super().__init__(identifiers=identifiers, name=name,
-                             manufacturer=manufacturer, model=model,
-                             via_device=via_device)
+                     model=None, via_device_id=None):
+            self.identifiers = identifiers
+            self.name = name
+            self.manufacturer = manufacturer
+            self.model = model
+            self.via_device_id = via_device_id
 
     ha.helpers.entity.DeviceInfo = DeviceInfo
     sys.modules["homeassistant"] = ha
@@ -74,34 +76,34 @@ const = _load_const()
 
 
 def test_sub_device_binds_to_registry_id():
+    reg = _stub_modules(with_registry=True)
     info = const.device_for_block("T", "eid", "T_Live", "foxair", 1, "h", 502)
-    assert info.get("via_device") == ("foxair", "eid")
+    assert info.via_device_id is None
     bound = const.bind_device_info(object(), "eid", info)
-    assert bound.get("via_device_id") == "main-dev-id"
-    assert "via_device" not in bound  # deprecated param gone
+    assert bound is info
+    assert bound.via_device_id == "main-dev-id"
+    assert reg.seen == (("foxair", "eid"), "eid")
+    assert not hasattr(bound, "via_device")
+
 
 def test_main_device_untouched():
+    reg = _stub_modules(with_registry=True)
     info = const.main_device("eid", "foxair", 1, "h", 502)
     bound = const.bind_device_info(object(), "eid", info)
-    assert "via_device" not in bound and "via_device_id" not in bound
-    assert {k: v for k, v in info.items() if k != "via_device"} == bound
+    assert bound.via_device_id is None
+    assert reg.seen is None
 
 
-def _unlinked(info):
-    expected = dict(info)
-    expected.pop("via_device")
-    return expected
-
-
-def test_fallbacks_strip_via_device():
-    info = const.device_for_block("T", "eid", "T_Live", "foxair", 1, "h", 502)
-    assert const.bind_device_info(None, "eid", info) == _unlinked(info)
-    assert const.bind_device_info(object(), None, info) == _unlinked(info)
+def test_fallbacks_leave_sub_device_unlinked():
+    def fresh():
+        return const.device_for_block("T", "eid", "T_Live", "foxair", 1, "h", 502)
+    assert const.bind_device_info(None, "eid", fresh()).via_device_id is None
+    assert const.bind_device_info(object(), None, fresh()).via_device_id is None
     reg = _stub_modules(with_registry=True)
     reg.async_get_device_by_identifier = lambda identifier, config_entry_id: None
-    assert const.bind_device_info(object(), "eid", info) == _unlinked(info)
+    assert const.bind_device_info(object(), "eid", fresh()).via_device_id is None
     _stub_modules(with_registry=False)
-    assert const.bind_device_info(object(), "eid", info) == _unlinked(info)
+    assert const.bind_device_info(object(), "eid", fresh()).via_device_id is None
     _stub_modules(with_registry=True)
 
 
@@ -114,10 +116,10 @@ def test_apply_config_restores_routing_after_lazy_fallback():
     const.BLOCK_SHORT.clear()
     const.DTYPE_SPEC.clear()
     fallback = const.device_for_block("T", "eid", "T_Live", "foxair", 1, "h", 502)
-    assert "Live" not in str(fallback.get("name"))
+    assert "Live" not in str(fallback.name)
     cfg = json.loads((CC / "data/foxair_config.json").read_text(encoding="utf-8-sig"))
     const.apply_config(cfg)
     assert "T_Live" in const.BLOCK_SHORT
     assert len(const.DTYPE_SPEC) > 50
     live = const.device_for_block("T", "eid", "T_Live", "foxair", 1, "h", 502)
-    assert "Live" in str(live.get("name"))
+    assert "Live" in str(live.name)

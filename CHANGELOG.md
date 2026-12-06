@@ -1,3 +1,8 @@
+## 0.7.57 - 2026-12-06
+- fix: HA 2026.12 compatibility. DeviceInfo has been a dataclass since 2026.11, and dict-style access now logs "which is deprecated as device infos are dataclasses" (it stops working in 2027.12). The main device is now pre-created with `async_get_or_create_from_info`, and tab sub-devices set `via_device_id` as an attribute instead of building a dict and stripping `via_device`. The 6 warnings at startup are gone, and the device links are unchanged.
+- gate: validate.py fails on dict-style DeviceInfo access in const.py/`__init__.py` and on the device info `ATTR_*` constants that `homeassistant.const` deprecated in 2026.12. Test stubs model DeviceInfo as an attribute object, matching the real dataclass, so pytest catches this class.
+- add: `"connectivity": ["modbus"]` in manifest.json for the new Marketplace connectivity filter.
+
 ## 0.7.56 - 2026-11-30
 - chore: drop the one-time cleanup of the efficiency analyser retired in 0.7.50: the long-term statistics purge with its `recorder` after-dependency, the store file and history option removal, and the 14 `_efficiency_*` retired unique_id suffixes. Every install already ran it, so it had nothing left to do.
 

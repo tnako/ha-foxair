@@ -26,12 +26,14 @@ def _stub_modules():
     ha.helpers = types.ModuleType("homeassistant.helpers")
     ha.helpers.entity = types.ModuleType("homeassistant.helpers.entity")
 
-    class DeviceInfo(dict):
+    class DeviceInfo:
         def __init__(self, identifiers=None, name=None, manufacturer=None,
-                     model=None, via_device=None):
-            super().__init__(identifiers=identifiers, name=name,
-                             manufacturer=manufacturer, model=model,
-                             via_device=via_device)
+                     model=None, via_device_id=None):
+            self.identifiers = identifiers
+            self.name = name
+            self.manufacturer = manufacturer
+            self.model = model
+            self.via_device_id = via_device_id
 
     ha.helpers.entity.DeviceInfo = DeviceInfo
     for m in (ha, ha.helpers, ha.helpers.entity):

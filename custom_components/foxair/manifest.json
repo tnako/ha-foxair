@@ -8,6 +8,9 @@
     "@tnako"
   ],
   "config_flow": true,
+  "connectivity": [
+    "modbus"
+  ],
   "dependencies": [],
   "documentation": "https://github.com/tnako/ha-foxair",
   "integration_type": "device",
@@ -17,5 +20,5 @@
   "requirements": [
     "pymodbus>=3.10.0"
   ],
-  "version": "0.7.56"
+  "version": "0.7.57"
 }

@@ -176,13 +176,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         port = entry.data.get("port")
         slave_id = entry.data.get("slave")
         prefix = entry.data.get("name_prefix", "foxair")
-        dev_info = main_device(entry.entry_id, prefix, slave_id, host, port)
-        dev_reg.async_get_or_create(
+        dev_reg.async_get_or_create_from_info(
             config_entry_id=entry.entry_id,
-            identifiers=dev_info["identifiers"],
-            name=dev_info["name"],
-            manufacturer=dev_info["manufacturer"],
-            model=dev_info["model"],
+            device_info=main_device(entry.entry_id, prefix, slave_id, host, port),
         )
     except Exception as e:  # pragma: no cover
         _LOGGER.warning("main device pre-create failed, sub-devices will be unlinked: %s", e)

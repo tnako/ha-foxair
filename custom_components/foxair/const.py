@@ -273,7 +273,6 @@ def device_for_block(block: str, entry_id: str | None = None, tab: str | None = 
         name=name,
         manufacturer="FoxAir/PHNIX",
         model=f"Tab {suffix} ({host}{port_str})" if host else f"Tab {suffix}" + (f" (slave {slave_id})" if slave_id is not None else ""),
-        via_device=ident_main,
     )
 
 
@@ -284,30 +283,26 @@ def device_for_addr(addr: int, block: str | None, entry_id: str | None = None, t
 
 
 def bind_device_info(hass, entry_id, info):
-    """Resolve DeviceInfo via_device identifiers to via_device_id.
+    """Link a tab sub-device to the main device by registry id (via_device_id).
 
-    HA 2026.9 raises on the deprecated via_device parameter during entity
-    setup, dropping the entity, so it is always stripped. via_device_id is
-    added only when the main device resolves; otherwise the sub-device is
-    left unlinked.
+    DeviceInfo is a dataclass since HA 2026.11 and dict-style access is
+    deprecated (removal 2027.12), so fields are read and set as attributes.
+    The main device itself and lookups that fail stay unlinked.
     """
-    try:
-        if not info or "via_device" not in info:
-            return info
-        d = dict(info)
-    except Exception:
+    if info is None or hass is None or not entry_id:
         return info
-    via = d.pop("via_device", None)
-    if not via or hass is None or not entry_id:
-        return d
+    main = (DOMAIN, entry_id)
+    idents = getattr(info, "identifiers", None)
+    if not isinstance(idents, (set, frozenset)) or main in idents:
+        return info
     try:
         from homeassistant.helpers import device_registry as _dr
-        dev = _dr.async_get(hass).async_get_device_by_identifier(tuple(via), entry_id)
+        dev = _dr.async_get(hass).async_get_device_by_identifier(main, entry_id)
         if dev is not None:
-            d["via_device_id"] = dev.id
+            info.via_device_id = dev.id
     except Exception:
-        _LOGGER.debug("via_device lookup failed for %s", via, exc_info=True)
-    return d
+        _LOGGER.debug("main device lookup failed for %s", main, exc_info=True)
+    return info
 
 
 # Generic word bit-twiddling for bit_split registers (spec in

@@ -30,12 +30,14 @@ def _stub_modules():
     ha.components.button = types.ModuleType("homeassistant.components.button")
     ha.components.binary_sensor = types.ModuleType("homeassistant.components.binary_sensor")
 
-    class DeviceInfo(dict):
+    class DeviceInfo:
         def __init__(self, identifiers=None, name=None, manufacturer=None,
-                     model=None, via_device=None):
-            super().__init__(identifiers=identifiers, name=name,
-                             manufacturer=manufacturer, model=model,
-                             via_device=via_device)
+                     model=None, via_device_id=None):
+            self.identifiers = identifiers
+            self.name = name
+            self.manufacturer = manufacturer
+            self.model = model
+            self.via_device_id = via_device_id
 
     class EntityCategory:
         CONFIG = "config"

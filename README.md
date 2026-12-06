@@ -2,7 +2,7 @@
 
 Run your **FoxAir / PHNIX air-to-water heat pump** from Home Assistant. Local Modbus TCP, no cloud, no YAML.
 
-![Version](https://img.shields.io/badge/version-0.7.56-blue) ![HA](https://img.shields.io/badge/Home%20Assistant-%3E%3D2026.11-green) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Version](https://img.shields.io/badge/version-0.7.57-blue) ![HA](https://img.shields.io/badge/Home%20Assistant-%3E%3D2026.11-green) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![FoxAir Demo](docs/screenshots/foxair_demo.gif)
 

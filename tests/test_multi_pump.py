@@ -42,12 +42,14 @@ def _stub_modules():
 
     ha.core.callback = callback
 
-    class DeviceInfo(dict):
+    class DeviceInfo:
         def __init__(self, identifiers=None, name=None, manufacturer=None,
-                     model=None, via_device=None):
-            super().__init__(identifiers=identifiers, name=name,
-                             manufacturer=manufacturer, model=model,
-                             via_device=via_device)
+                     model=None, via_device_id=None):
+            self.identifiers = identifiers
+            self.name = name
+            self.manufacturer = manufacturer
+            self.model = model
+            self.via_device_id = via_device_id
 
     ha.helpers.entity.DeviceInfo = DeviceInfo
     ha.helpers.selector = types.ModuleType("homeassistant.helpers.selector")
@@ -126,12 +128,11 @@ def test_legacy_entry_defaults_foxair():
 
 def test_device_names_carry_prefix_and_slave():
     main = const.main_device("e1", "house1", 2)
-    assert "House1" in main["name"] and "slave 2" in main["name"]
-    assert ("foxair", "e1") in main["identifiers"]
+    assert "House1" in main.name and "slave 2" in main.name
+    assert ("foxair", "e1") in main.identifiers
     sub = const.device_for_addr(2050, "T", "e1", "T", "house1", 2)
-    assert "slave 2" in sub["name"] and "House1" in sub["name"]
-    via = sub.get("via_device")
-    assert via == ("foxair", "e1")
+    assert "slave 2" in sub.name and "House1" in sub.name
+    assert ("foxair", "e1_T") in sub.identifiers
 
 
 def test_translation_key_stable_and_object_id_prefixed():

@@ -367,6 +367,14 @@ for _p in CC.rglob("*.py"):
         continue
     if re.search(r"via_device\s*=", _p.read_text()):
         errs.append(f"ha-deprecated {_p.name}: via_device= parameter (use const.bind_device_info -> via_device_id)")
+_devinfo_dict = re.compile(r"""\b(dev_info|device_info)(\[["']|\.(get|keys|items|update)\()|\bdict\((dev_info|device_info|info)\)|\*\*(dev_info|device_info|info)\b|["']\w+["']\s+(not\s+)?in\s+(dev_info|device_info|info)\b""")
+for _p in (CC / "const.py", CC / "__init__.py"):
+    for _n, _line in enumerate(_p.read_text().splitlines(), 1):
+        if _devinfo_dict.search(_line):
+            errs.append(f"ha-deprecated {_p.name}:{_n}: dict-style DeviceInfo access (dataclass since 2026.11, removal 2027.12) — use attributes / async_get_or_create_from_info")
+for _p in CC.rglob("*.py"):
+    if re.search(r"from homeassistant\.const import[^\n]*\bATTR_(CONFIGURATION_URL|CONNECTIONS|DEFAULT_NAME|HW_VERSION|IDENTIFIERS|MANUFACTURER|MODEL|MODEL_ID|SERIAL_NUMBER|SUGGESTED_AREA|SW_VERSION)\b", _p.read_text()):
+        errs.append(f"ha-deprecated {_p.name}: device info ATTR_* constant from homeassistant.const (removal 2027.12)")
 
 # 1e. Device routing: every non-empty metadata block/tab must have a label
 # in foxair_config.json blocks.labels — otherwise device_for_block silently
